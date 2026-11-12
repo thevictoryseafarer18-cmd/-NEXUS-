@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus // Personal Market Intelligence Terminal</title>
+  <style>
+    /* ==========================================================================
+       NEXUS TERMINAL DESIGN SYSTEM
+       A bespoke, institutional-grade market intelligence terminal interface.
+       ========================================================================== */
+    :root {
+      --bg-base: #08090d;
+      --bg-surface: #0e1118;
+      --bg-elevated: #151923;
+      --bg-hover: #1c2230;
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-focus: rgba(0, 242, 254, 0.4);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      
+      --cyan-neon: #00f2fe;
+      --cyan-glow: rgba(0, 242, 254, 0.25);
+      --emerald-fact: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.2);
+      --purple-ai: #a855f7;
+      --purple-glow: rgba(168, 85, 247, 0.22);
+      --amber-macro: #f59e0b;
+      --rose-negative: #f43f5e;
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #475569;
+      
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+      
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-pill: 9999px;
+      --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      height: 100vh;
+      overflow: hidden;
+      background-image: 
+        radial-gradient(circle at 10% 10%, rgba(0, 242, 254, 0.04) 0%, transparent 45%),
+        radial-gradient(circle at 90% 90%, rgba(168, 85, 247, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.02) 0%, transparent 60%);
+    }
+
+    /* Tabular numbers for clean financial alignment */
+    .tabular-num {
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-pill);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Terminal Application Shell */
+    .terminal-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Top Global Header */
+    .top-bar {
+      height: 54px;
+      background: rgba(14, 17, 24, 0.85);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(16px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 50;
+      flex-shrink: 0;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nexus-logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    .nexus-mark {
+      width: 28px;
+      height: 28px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nexus-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 1.5px solid var(--cyan-neon);
+      border-radius: 50%;
+      animation: spinRing 12s linear infinite;
+      box-shadow: 0 0 10px var(--cyan-glow);
+    }
+
+    .nexus-ring-inner {
+      width: 14px;
+      height: 14px;
+      border: 1.5px dashed var(--purple-ai);
+      border-radius: 50%;
+      animation: spinRingReverse 6s linear infinite;
+    }
+
+    @keyframes spinRing {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes spinRingReverse {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .logo-text {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #ffffff 40%, var(--cyan-neon) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .terminal-version-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 6px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Quick Marquee Ribbon */
+    .ticker-ribbon-wrapper {
+      flex: 1;
+      max-width: 580px;
+      margin: 0 24px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    }
+
+    .ticker-track {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      white-space: nowrap;
+      animation: tickerMarquee 35s linear infinite;
+    }
+
+    .ticker-track:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes tickerMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .ribbon-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .ribbon-sym {
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .ribbon-price {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .ribbon-pct {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .ribbon-pct.positive { color: var(--emerald-fact); }
+    .ribbon-pct.negative { color: var(--rose-negative); }
+
+    /* Top Bar Controls */
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cmd-k-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .cmd-k-trigger:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .kbd-badge {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: rgba(16, 185, 129, 0.08);
+      color: var(--emerald-fact);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--emerald-fact);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--emerald-fact);
+      animation: pulseGreen 2s infinite;
+    }
+
+    @keyframes pulseGreen {
+      0% { opacity: 0.6; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.2); }
+      100% { opacity: 0.6; transform: scale(0.9); }
+    }
+
+    /* Main Grid: 3 Institutional Rail Columns */
+    .main-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 310px 1fr 370px;
+      overflow: hidden;
+      background: var(--bg-base);
+    }
+
+    /* ==========================================================================
+       LEFT RAIL: WATCHLIST & ALLOCATION MATRIX
+       ========================================================================== */
+    .left-rail {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .rail-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rail-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rail-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .badge-count {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: var(--radius-xs);
+    }
+
+    .btn-icon-sm {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-icon-sm:hover {
+      border-color: var(--cyan-neon);
+      color: var(--cyan-neon);
+    }
+
+    /* Category Filter Tabs */
+    .category-filter-row {
+      display: flex;
+      padding: 10px 14px 6px;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .filter-chip {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition);
+    }
+
+    .filter-chip:hover {
+      color: #fff;
+      border-color: var(--border-strong);
+    }
+
+    .filter-chip.active {
+      background: rgba(0, 242, 254, 0.12);
+      border-color: var(--cyan-neon);
+      color: var(--cyan-neon);
+      box-shadow: 0 0 12px var(--cyan-glow);
+    }
+
+    /* Watchlist Asset Scroll List */
+    .watchlist-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .watchlist-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .watchlist-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: transparent;
+      transition: var(--transition);
+    }
+
+    .watchlist-card:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .watchlist-card.active {
+      border-color: var(--cyan-neon);
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.08) 0%, var(--bg-elevated) 100%);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 0 15px rgba(0, 242, 254, 0.06);
+    }
+
+    .watchlist-card.active::before {
+      background: var(--cyan-neon);
+      box-shadow: 0 0 8px var(--cyan-neon);
+    }
+
+    .card-top-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .sym-name-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sym-tag {
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #fff;
+      font-family: var(--font-mono);
+    }
+
+    .name-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      max-width: 90px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-price-group {
+      text-align: right;
+    }
+
+    .price-text {
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .card-meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+
+    .change-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: var(--radius-xs);
+    }
+
+    .change-badge.pos {
+      color: var(--emerald-fact);
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .change-badge.neg {
+      color: var(--rose-negative);
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    .sparkline-svg {
+      width: 75px;
+      height: 22px;
+      overflow: visible;
+    }
+
+    .card-intel-tags {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .tag-fact-count {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--emerald-fact);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .tag-sentiment {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--purple-ai);
+      background: rgba(168, 85, 247, 0.1);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    /* Left rail portfolio overview summary */
+    .portfolio-footprint {
+      padding: 14px 16px;
+      background: #090b10;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .footprint-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .footprint-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .radial-bar-container {
+      display: flex;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .radial-segment {
+      height: 100%;
+      transition: width 0.4s ease;
+    }
+
+    /* ==========================================================================
+       CENTER STAGE: INTERACTIVE NEXUS CHART & DUAL-BRAIN ANALYSIS
+       ========================================================================== */
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 20px 24px;
+      gap: 20px;
+    }
+
+    /* Selected Asset Banner */
+    .asset-hero-banner {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .asset-hero-banner::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(0, 242, 254, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-badge {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.2) 0%, rgba(168, 85, 247, 0.2) 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero-titles h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.3px;
+    }
+
+    .hero-titles .sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-metrics {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .hero-price-big {
+      font-size: 30px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.8px;
+      line-height: 1;
+    }
+
+    .hero-stat-block {
+      text-align: right;
+    }
+
+    /* Chart Module */
+    .chart-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chart-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chart-view-mode-group {
+      display: flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+    }
+
+    .view-mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .view-mode-btn.active {
+      background: var(--cyan-neon);
+      color: #000;
+      font-weight: 700;
+      box-shadow: 0 0 12px var(--cyan-glow);
+    }
+
+    .timeframe-strip {
+      display: flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .tf-chip {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .tf-chip:hover { color: #fff; }
+
+    .tf-chip.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .chart-canvas-box {
+      width: 100%;
+      height: 250px;
+      position: relative;
+    }
+
+    canvas#marketCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .canvas-tooltip-card {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(14, 17, 24, 0.94);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #fff;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      transform: translate(-50%, -125%);
+      display: none;
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    /* Dual-Brain Epistemic Synthesis Grid */
+    .epistemic-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .epistemic-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .epistemic-card.facts-panel {
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.04) 0%, var(--bg-surface) 100%);
+    }
+
+    .epistemic-card.ai-panel {
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      background: linear-gradient(180deg, rgba(168, 85, 247, 0.04) 0%, var(--bg-surface) 100%);
+    }
+
+    .epistemic-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .epistemic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius-xs);
+    }
+
+    .facts-pill {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald-fact);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .ai-pill {
+      background: rgba(168, 85, 247, 0.15);
+      color: var(--purple-ai);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+
+    .epistemic-source-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bullet-item {
+      position: relative;
+      padding-left: 16px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    .facts-panel .bullet-item::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--emerald-fact);
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .ai-panel .bullet-item::before {
+      content: "◈";
+      position: absolute;
+      left: 0;
+      color: var(--purple-ai);
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .compliance-footer-strip {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       RIGHT RAIL: DAILY EXECUTIVE BRIEFING & INTELLIGENCE WIRE
+       ========================================================================== */
+    .right-rail {
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Daily Briefing Studio */
+    .briefing-studio {
+      padding: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.04) 0%, transparent 100%);
+    }
+
+    .briefing-top-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .regime-status-chip {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: var(--amber-macro);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.5px;
+    }
+
+    .briefing-headline-text {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .briefing-summary-p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    /* Audio Player Widget with Visualizer Waves */
+    .audio-player-dock {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-play-pause {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--cyan-neon);
+      border: none;
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 14px var(--cyan-glow);
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+
+    .btn-play-pause:hover {
+      transform: scale(1.06);
+    }
+
+    .visualizer-canvas {
+      flex: 1;
+      height: 26px;
+      display: block;
+    }
+
+    .speed-selector-group {
+      display: flex;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: var(--radius-xs);
+      padding: 1px;
+      gap: 1px;
+    }
+
+    .speed-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-family: var(--font-mono);
+      padding: 2px 4px;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+
+    .speed-btn.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    /* Intelligence News Wire */
+    .wire-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .wire-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wire-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+    }
+
+    .wire-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    .wire-tab-btn.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .wire-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wire-item-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      transition: var(--transition);
+    }
+
+    .wire-item-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+    }
+
+    .wire-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .wire-ticker-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: var(--radius-xs);
+    }
+
+    .wire-time {
+      font-size: 10.5px;
+      color: var(--text-dim);
+    }
+
+    .wire-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f1f5f9;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .wire-fact-snippet {
+      background: rgba(16, 185, 129, 0.06);
+      border-left: 2px solid var(--emerald-fact);
+      padding: 6px 8px;
+      font-size: 11px;
+      color: #d1fae5;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .wire-ai-snippet {
+      background: rgba(168, 85, 247, 0.06);
+      border-left: 2px solid var(--purple-ai);
+      padding: 6px 8px;
+      font-size: 11px;
+      color: #f3e8ff;
+      line-height: 1.4;
+    }
+
+    /* Modal Command Palette */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 5, 8, 0.8);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .command-palette-window {
+      width: 580px;
+      max-width: 92vw;
+      background: var(--bg-surface);
+      border: 1px solid var(--cyan-neon);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 30px var(--cyan-glow);
+      overflow: hidden;
+      transform: scale(0.96);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-backdrop.open .command-palette-window {
+      transform: scale(1);
+    }
+
+    .palette-search-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .palette-search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 15px;
+      font-family: var(--font-sans);
+    }
+
+    .palette-list {
+      max-height: 340px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .palette-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .palette-item:hover, .palette-item.active {
+      background: rgba(0, 242, 254, 0.12);
+    }
+
+    .palette-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Notification Toast */
+    .toast-capsule {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--cyan-neon);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 15px var(--cyan-glow);
+      z-index: 2000;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.25s ease;
+    }
+
+    .toast-capsule.visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal-shell">
+    
+    <!-- Top Global Header -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <div class="nexus-logo" onclick="toast('Nexus Market Terminal v2.4 Active')">
+          <div class="nexus-mark">
+            <div class="nexus-ring"></div>
+            <div class="nexus-ring-inner"></div>
+          </div>
+          <span class="logo-text">NEXUS // INTEL</span>
+        </div>
+        <span class="terminal-version-tag">STATION · 01</span>
+      </div>
+
+      <!-- Quick Streaming Marquee Ribbon -->
+      <div class="ticker-ribbon-wrapper">
+        <div class="ticker-track" id="ribbonTrack">
+          <!-- Injected via JavaScript -->
+        </div>
+      </div>
+
+      <!-- Top Controls -->
+      <div class="top-controls">
+        <div class="cmd-k-trigger" onclick="openCommandPalette()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <span>Search / Actions</span>
+          <span class="kbd-badge">Ctrl+K</span>
+        </div>
+
+        <div class="status-pill" id="marketSyncPill" onclick="togglePriceSimulation()" title="Click to pause or resume market tick streaming">
+          <span class="status-dot"></span>
+          <span id="marketSyncLabel">LIVE SYNC</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Institutional Grid -->
+    <div class="main-grid">
+      
+      <!-- ================= LEFT RAIL: WATCHLIST ================= -->
+      <aside class="left-rail">
+        <div class="rail-header">
+          <div class="rail-title-group">
+            <span class="rail-title">Watchlist Matrix</span>
+            <span class="badge-count" id="watchlistCount">5</span>
+          </div>
+          <button class="btn-icon-sm" onclick="openCommandPalette()" title="Add asset to watchlist">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </button>
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="category-filter-row">
+          <button class="filter-chip active" onclick="filterWatchlist('ALL')">ALL</button>
+          <button class="filter-chip" onclick="filterWatchlist('EQUITY')">EQUITIES</button>
+          <button class="filter-chip" onclick="filterWatchlist('CRYPTO')">CRYPTO</button>
+          <button class="filter-chip" onclick="filterWatchlist('INDEX')">INDICES</button>
+        </div>
+
+        <!-- Watchlist Cards Scroll -->
+        <div class="watchlist-scroll" id="watchlistContainer">
+          <!-- Injected via JS -->
+        </div>
+
+        <!-- Portfolio Footprint Foot -->
+        <div class="portfolio-footprint">
+          <div class="footprint-title">
+            <span>Aggregated Tracked Value</span>
+            <span style="color: var(--emerald-fact);" class="tabular-num">+4.12% 24H</span>
+          </div>
+          <div class="footprint-val tabular-num" id="totalPortfolioVal">$1,382,410.00</div>
+          <div class="radial-bar-container" id="radialAllocationBar">
+            <!-- Dynamic segments -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- ================= CENTER STAGE ================= -->
+      <main class="center-stage">
+        
+        <!-- Hero Header of Selected Asset -->
+        <section class="asset-hero-banner" id="heroBanner">
+          <!-- Dynamic Hero Header -->
+        </section>
+
+        <!-- Interactive Chart Module -->
+        <section class="chart-panel">
+          <div class="chart-toolbar">
+            <div class="chart-view-mode-group">
+              <button class="view-mode-btn active" id="btnModeSpline" onclick="setChartMode('spline')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18l6-8 4 4 8-10"></path></svg>
+                <span>Spline Curve</span>
+              </button>
+              <button class="view-mode-btn" id="btnModeCandle" onclick="setChartMode('candle')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="4" height="12"></rect><line x1="6" y1="2" x2="6" y2="6"></line><line x1="6" y1="18" x2="6" y2="22"></line><rect x="14" y="4" width="4" height="14"></rect><line x1="16" y1="1" x2="16" y2="4"></line><line x1="16" y1="18" x2="16" y2="23"></line></svg>
+                <span>Candlestick</span>
+              </button>
+            </div>
+
+            <!-- Timeframe Selector -->
+            <div class="timeframe-strip" id="timeframeStrip">
+              <button class="tf-chip" onclick="setTimeframe('15M')">15M</button>
+              <button class="tf-chip" onclick="setTimeframe('1H')">1H</button>
+              <button class="tf-chip active" onclick="setTimeframe('1D')">1D</button>
+              <button class="tf-chip" onclick="setTimeframe('1W')">1W</button>
+              <button class="tf-chip" onclick="setTimeframe('1M')">1M</button>
+              <button class="tf-chip" onclick="setTimeframe('1Y')">1Y</button>
+            </div>
+          </div>
+
+          <div class="chart-canvas-box">
+            <canvas id="marketCanvas"></canvas>
+            <div id="chartTooltip" class="canvas-tooltip-card"></div>
+          </div>
+        </section>
+
+        <!-- Epistemic Dual-Brain Knowledge Grid -->
+        <section class="epistemic-grid">
+          
+          <!-- Reported Facts Column -->
+          <div class="epistemic-card facts-panel">
+            <div class="epistemic-header">
+              <span class="epistemic-pill facts-pill">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Reported Facts Ledger</span>
+              </span>
+              <span class="epistemic-source-tag">SEC / Regulated Filings</span>
+            </div>
+            <ul class="bullet-list" id="factsList">
+              <!-- Injected via JS -->
+            </ul>
+          </div>
+
+          <!-- AI Contextual Synthesis Column -->
+          <div class="epistemic-card ai-panel">
+            <div class="epistemic-header">
+              <span class="epistemic-pill ai-pill">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+                <span>AI Cognitive Synthesis</span>
+              </span>
+              <span class="epistemic-source-tag">Non-Speculative Analysis</span>
+            </div>
+            <ul class="bullet-list" id="aiSynthesisList">
+              <!-- Injected via JS -->
+            </ul>
+          </div>
+
+        </section>
+
+        <!-- Compliance & Methodological Notice -->
+        <div class="compliance-footer-strip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--amber-macro); flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <span><strong>Epistemic Boundary Notice:</strong> Verifiable reported facts are extracted verbatim from official 10-K/Q filings, central bank releases, and audited statements. AI synthesis provides contextual synthesis and does not constitute speculative forecasting or financial advice.</span>
+        </div>
+
+      </main>
+
+      <!-- ================= RIGHT RAIL: BRIEFING & WIRE ================= -->
+      <aside class="right-rail">
+        
+        <!-- Daily Executive Briefing Studio -->
+        <div class="briefing-studio">
+          <div class="briefing-top-badge-row">
+            <span class="regime-status-chip">RISK EXPANSION // MODERATELY BULLISH</span>
+            <span style="font-size: 11px; color: var(--text-dim); font-family: var(--font-mono);">NOV 12, 2026</span>
+          </div>
+
+          <h3 class="briefing-headline-text">Morning Asset Intelligence Brief</h3>
+          <p class="briefing-summary-p" id="briefingExecutiveSummary">
+            Global risk assets extend momentum as cooling headline inflation preserves monetary easing trajectories, while hyperscale AI enterprise capital expenditures sustain hardware order books.
+          </p>
+
+          <!-- Audio Player Dock with Animated Canvas Equalizer -->
+          <div class="audio-player-dock">
+            <button class="btn-play-pause" id="btnAudioToggle" onclick="toggleAudioBriefing()" title="Play spoken intelligence briefing">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" id="playIcon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            </button>
+            <canvas class="visualizer-canvas" id="audioVisualizer" width="160" height="26"></canvas>
+            <div class="speed-selector-group">
+              <button class="speed-btn active" onclick="setTtsSpeed(1.0)">1x</button>
+              <button class="speed-btn" onclick="setTtsSpeed(1.25)">1.2x</button>
+              <button class="speed-btn" onclick="setTtsSpeed(1.5)">1.5x</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-time Intelligence Wire -->
+        <div class="wire-container">
+          <div class="wire-header">
+            <span style="font-size: 12px; font-weight: 700; color: #fff; text-transform: uppercase;">Intelligence Wire</span>
+            <div class="wire-tabs">
+              <button class="wire-tab-btn active" onclick="filterWire('ALL')">ALL</button>
+              <button class="wire-tab-btn" onclick="filterWire('FACTS')">FACTS</button>
+              <button class="wire-tab-btn" onclick="filterWire('AI')">AI</button>
+            </div>
+          </div>
+
+          <div class="wire-scroll" id="wireContainer">
+            <!-- Dynamic News Items -->
+          </div>
+        </div>
+
+      </aside>
+
+    </div>
+
+  </div>
+
+  <!-- Command Palette Modal (Ctrl+K) -->
+  <div class="modal-backdrop" id="commandModal" onclick="closeCommandPalette(event)">
+    <div class="command-palette-window" onclick="event.stopPropagation()">
+      <div class="palette-search-header">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--cyan-neon);"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="paletteInput" class="palette-search-input" placeholder="Search symbol or action (e.g. NVDA, BTC, Add TSLA, Refresh Briefing)..." autofocus>
+        <span class="kbd-badge">ESC</span>
+      </div>
+      <div class="palette-list" id="paletteList">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div class="toast-capsule" id="nexusToast"></div>
+
+  <!-- Terminal State & Core Engine -->
+  <script>
+    // --- FINANCIAL DATA MODEL ---
+    const ASSET_DATABASE = [
+      {
+        symbol: 'NVDA',
+        name: 'NVIDIA Corp',
+        category: 'EQUITY',
+        price: 146.40,
+        change24h: 6.80,
+        changePct: 4.87,
+        allocation: 32,
+        marketCap: '$3.58T',
+        volume24h: '$41.2B',
+        peRatio: '52.4x',
+        sparkline: [136, 137.5, 139, 142, 141, 143.5, 144.8, 146.4],
+        candles: [
+          { o: 139.5, h: 142.0, l: 139.0, c: 141.2 },
+          { o: 141.2, h: 143.8, l: 140.5, c: 143.0 },
+          { o: 143.0, h: 144.5, l: 142.1, c: 142.8 },
+          { o: 142.8, h: 145.2, l: 142.4, c: 144.9 },
+          { o: 144.9, h: 147.1, l: 144.0, c: 146.4 }
+        ],
+        facts: [
+          "Q3 FY25 financial results showed total revenue of $35.08B vs $33.16B consensus (SEC Form 8-K).",
+          "Data Center segment delivered $30.8B, representing 88% of total revenue (+112% YoY).",
+          "Blackwell GB200 architecture GPUs entered volume production shipping to hyperscalers."
+        ],
+        aiSynthesis: [
+          "Hyperscaler cloud CapEx commitments remain elevated through FY2026 without digestion signals.",
+          "TSMC CoWoS advanced packaging capacity remains the primary operational supply constraint."
+        ]
+      },
+      {
+        symbol: 'BTC',
+        name: 'Bitcoin',
+        category: 'CRYPTO',
+        price: 91420.00,
+        change24h: 3450.00,
+        changePct: 3.92,
+        allocation: 38,
+        marketCap: '$1.81T',
+        volume24h: '$48.2B',
+        peRatio: 'N/A',
+        sparkline: [85000, 86200, 87100, 89000, 88400, 89800, 90500, 91420],
+        candles: [
+          { o: 86500, h: 87800, l: 86100, c: 87400 },
+          { o: 87400, h: 89200, l: 87000, c: 88900 },
+          { o: 88900, h: 89900, l: 88200, c: 89400 },
+          { o: 89400, h: 90800, l: 89100, c: 90400 },
+          { o: 90400, h: 91900, l: 90100, c: 91420 }
+        ],
+        facts: [
+          "US Spot Bitcoin ETFs recorded net single-day inflows of $893.2 million (Bloomberg / Farside).",
+          "Active liquid exchange reserves dropped to 2.14M BTC, matching a 6-year low (Glassnode).",
+          "Bitcoin mining hash rate reached an all-time peak of 724 EH/s with difficulty +2.1%."
+        ],
+        aiSynthesis: [
+          "Institutional ETF accumulation is absorbing daily miner issuance at a ratio of approximately 6.5x.",
+          "Supply-side liquidity constraints are providing structural price floor above $85,000."
+        ]
+      },
+      {
+        symbol: 'ETH',
+        name: 'Ethereum',
+        category: 'CRYPTO',
+        price: 3180.40,
+        change24h: 98.70,
+        changePct: 3.20,
+        allocation: 14,
+        marketCap: '$382.4B',
+        volume24h: '$24.6B',
+        peRatio: 'N/A',
+        sparkline: [2980, 3020, 3070, 3120, 3100, 3145, 3160, 3180.4],
+        candles: [
+          { o: 3040, h: 3090, l: 3020, c: 3075 },
+          { o: 3075, h: 3130, l: 3060, c: 3110 },
+          { o: 3110, h: 3145, l: 3090, c: 3125 },
+          { o: 3125, h: 3165, l: 3115, c: 3150 },
+          { o: 3150, h: 3195, l: 3140, c: 3180.4 }
+        ],
+        facts: [
+          "Ethereum Layer 2 total value locked crossed $44.1 billion across Arbitrum, Base, and Optimism.",
+          "Ethereum Foundation confirmed EIP-7702 specification readiness for Pectra mainnet upgrade."
+        ],
+        aiSynthesis: [
+          "L2 blob throughput scaling has successfully suppressed user transaction fees under $0.01.",
+          "Protocol capture is shifting from direct gas burns to blob auction fee accrual."
+        ]
+      },
+      {
+        symbol: 'AAPL',
+        name: 'Apple Inc',
+        category: 'EQUITY',
+        price: 228.20,
+        change24h: -1.50,
+        changePct: -0.65,
+        allocation: 10,
+        marketCap: '$3.45T',
+        volume24h: '$12.4B',
+        peRatio: '34.2x',
+        sparkline: [230, 229.5, 228.8, 229.2, 228.4, 228.0, 228.5, 228.2],
+        candles: [
+          { o: 230.1, h: 231.0, l: 229.2, c: 229.8 },
+          { o: 229.8, h: 230.4, l: 228.9, c: 229.1 },
+          { o: 229.1, h: 229.6, l: 228.2, c: 228.5 },
+          { o: 228.5, h: 228.9, l: 227.8, c: 228.0 },
+          { o: 228.0, h: 228.6, l: 227.9, c: 228.2 }
+        ],
+        facts: [
+          "Services revenue hit an all-time record of $24.97B (+12% YoY) with 74% gross margin.",
+          "Foxconn Zhengzhou assembly hub operates at 100% capacity for iPhone 16 Pro models."
+        ],
+        aiSynthesis: [
+          "Services expansion provides recurring cash-flow buffer against lengthening consumer hardware replacement cycles.",
+          "Regional deployment of Apple Intelligence in European and Chinese markets hinges on local AI regulations."
+        ]
+      },
+      {
+        symbol: 'SPY',
+        name: 'S&P 500 ETF',
+        category: 'INDEX',
+        price: 593.40,
+        change24h: 4.60,
+        changePct: 0.78,
+        allocation: 6,
+        marketCap: '$598.2B',
+        volume24h: '$28.1B',
+        peRatio: '24.1x',
+        sparkline: [586, 587.5, 589, 591, 590.2, 592.0, 592.8, 593.4],
+        candles: [
+          { o: 588.0, h: 590.2, l: 587.5, c: 589.6 },
+          { o: 589.6, h: 591.5, l: 589.0, c: 591.0 },
+          { o: 591.0, h: 592.4, l: 590.2, c: 591.8 },
+          { o: 591.8, h: 593.2, l: 591.4, c: 592.5 },
+          { o: 592.5, h: 594.1, l: 592.0, c: 593.4 }
+        ],
+        facts: [
+          "US headline CPI printed at 2.6% YoY, matching consensus; core CPI held steady at 3.3%.",
+          "82% of S&P 500 companies reporting Q3 earnings surpassed analyst EPS consensus."
+        ],
+        aiSynthesis: [
+          "Market breadth has broadened beyond mega-cap tech into industrials and regional financials.",
+          "Interest rate normalization reduces the tail risk of an abrupt monetary liquidity crunch."
+        ]
+      }
+    ];
+
+    const CATALOG_POOL = [
+      { symbol: 'TSLA', name: 'Tesla Inc', category: 'EQUITY', price: 328.49, changePct: 8.15, facts: ["Tesla reported automotive gross margin ex-credits of 17.1% vs 15.1% est."], aiSynthesis: ["Energy storage deployments (+125% YoY) expand recurring utility margin."] },
+      { symbol: 'MSFT', name: 'Microsoft Corp', category: 'EQUITY', price: 422.50, changePct: 0.42, facts: ["Azure cloud revenue grew 33% constant currency, with 12pts from AI."], aiSynthesis: ["Enterprise AI inference demand continues to outpace available compute supply."] },
+      { symbol: 'QQQ', name: 'Nasdaq 100 ETF', category: 'INDEX', price: 508.30, changePct: 1.15, facts: ["Nasdaq 100 hit all-time intraday record of 20,890 points."], aiSynthesis: ["Mega-cap valuation multiples remain elevated; software components offer cushion."] },
+      { symbol: 'GLD', name: 'SPDR Gold Shares', category: 'COMMODITY', price: 242.10, changePct: -0.49, facts: ["Central banks purchased net 290 tonnes of physical bullion in 9M."], aiSynthesis: ["Sovereign reserve de-dollarization creates a multi-year floor for spot gold."] }
+    ];
+
+    const NEWS_WIRE = [
+      { symbol: 'NVDA', title: 'Data Center Division Generates $30.8B as Blackwell Mass Shipments Initiate', time: '14m ago', fact: 'Revenue +112% YoY; Q4 guidance raised to $37.5B ± 2%.', ai: 'Validates uninterrupted enterprise GenAI infrastructure spending through 2025.' },
+      { symbol: 'BTC', title: 'US Spot Bitcoin ETFs Log $893M Net Daily Inflows in Coordinated Allocation', time: '42m ago', fact: 'BlackRock IBIT absorbed $608M; exchange reserves drop to 2018 lows.', ai: 'Inflow velocity outpaces miner emission by 6.5x, creating structural order-book tightness.' },
+      { symbol: 'SPY', title: 'Core CPI In-Line at 3.3% YoY Preserving 65% FOMC Easing Probability', time: '1h 15m ago', fact: 'Headline CPI rose 0.2% MoM (2.6% YoY), matching street consensus.', ai: 'Yield curve steepening reflects economic expansion alongside monetary accommodation.' },
+      { symbol: 'ETH', title: 'Layer 2 Total Value Locked Breaches $44B as Active EVM Accounts Hit New High', time: '2h ago', fact: 'Daily L2 transactions averaged 11.4M with median transfer fee <$0.01.', ai: 'Blob fee economics successfully absorb transaction throughput without degrading L1 security.' }
+    ];
+
+    // --- APPLICATION STATE ---
+    let state = {
+      assets: [...ASSET_DATABASE],
+      activeSymbol: 'NVDA',
+      chartMode: 'spline',
+      timeframe: '1D',
+      watchlistFilter: 'ALL',
+      wireFilter: 'ALL',
+      liveSync: true,
+      syncTimer: null,
+      audioPlaying: false,
+      ttsSpeed: 1.0,
+      visualizerFrame: null
+    };
+
+    // --- INITIALIZATION ---
+    document.addEventListener('DOMContentLoaded', () => {
+      renderRibbon();
+      renderWatchlist();
+      renderActiveAsset();
+      renderWire();
+      initChart();
+      initVisualizer();
+      startPriceStream();
+      setupKeybindings();
+    });
+
+    // Top Marquee Ribbon
+    function renderRibbon() {
+      const ribbon = document.getElementById('ribbonTrack');
+      const items = [...state.assets, ...CATALOG_POOL];
+      // Duplicate for infinite seamless scroll
+      const list = [...items, ...items];
+      ribbon.innerHTML = list.map(item => `
+        <div class="ribbon-item" onclick="switchActiveAsset('${item.symbol}')">
+          <span class="ribbon-sym">${item.symbol}</span>
+          <span class="ribbon-price tabular-num">$${item.price.toFixed(2)}</span>
+          <span class="ribbon-pct tabular-num ${item.changePct >= 0 ? 'positive' : 'negative'}">
+            ${item.changePct >= 0 ? '▲' : '▼'}${Math.abs(item.changePct).toFixed(2)}%
+          </span>
+        </div>
+      `).join('');
+    }
+
+    // Render Watchlist in Left Rail
+    function renderWatchlist() {
+      const container = document.getElementById('watchlistContainer');
+      const countBadge = document.getElementById('watchlistCount');
+      
+      let list = state.assets;
+      if (state.watchlistFilter !== 'ALL') {
+        list = list.filter(a => a.category === state.watchlistFilter);
+      }
+
+      countBadge.innerText = list.length;
+
+      container.innerHTML = list.map(asset => {
+        const isActive = asset.symbol === state.activeSymbol;
+        const isPos = asset.changePct >= 0;
+
+        // Generate SVG Sparkline Path
+        const min = Math.min(...asset.sparkline);
+        const max = Math.max(...asset.sparkline);
+        const range = max - min || 1;
+        const points = asset.sparkline.map((v, i) => {
+          const x = (i / (asset.sparkline.length - 1)) * 75;
+          const y = 20 - ((v - min) / range) * 16;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+
+        return `
+          <div class="watchlist-card ${isActive ? 'active' : ''}" onclick="switchActiveAsset('${asset.symbol}')">
+            <div class="card-top-line">
+              <div class="sym-name-group">
+                <span class="sym-tag">${asset.symbol}</span>
+                <span class="name-sub">${asset.name}</span>
+              </div>
+              <div class="card-price-group">
+                <div class="price-text tabular-num">$${asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+              </div>
+            </div>
+
+            <div class="card-meta-line">
+              <span class="change-badge tabular-num ${isPos ? 'pos' : 'neg'}">
+                ${isPos ? '▲ +' : '▼ '}${asset.changePct.toFixed(2)}%
+              </span>
+              <svg class="sparkline-svg">
+                <polyline fill="none" stroke="${isPos ? 'var(--emerald-fact)' : 'var(--rose-negative)'}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" points="${points}" />
+              </svg>
+            </div>
+
+            <div class="card-intel-tags">
+              <span class="tag-fact-count">${asset.facts.length} Verified Facts</span>
+              <span class="tag-sentiment">${isPos ? 'Bullish Drift' : 'Consolidating'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderFootprint();
+    }
+
+    // Render Bottom Portfolio Footprint
+    function renderFootprint() {
+      const total = state.assets.reduce((sum, a) => sum + (a.price * 10), 0);
+      document.getElementById('totalPortfolioVal').innerText = `$${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      const bar = document.getElementById('radialAllocationBar');
+      const colors = ['var(--cyan-neon)', 'var(--emerald-fact)', 'var(--purple-ai)', 'var(--amber-macro)', '#38bdf8'];
+      bar.innerHTML = state.assets.map((a, i) => `
+        <div class="radial-segment" style="width: ${a.allocation}%; background: ${colors[i % colors.length]};" title="${a.symbol} (${a.allocation}%)"></div>
+      `).join('');
+    }
+
+    // Filter Watchlist Category
+    function filterWatchlist(cat) {
+      state.watchlistFilter = cat;
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.innerText === cat || (cat === 'ALL' && btn.innerText === 'ALL'));
+      });
+      renderWatchlist();
+    }
+
+    // Switch Active Focused Asset
+    function switchActiveAsset(symbol) {
+      let asset = state.assets.find(a => a.symbol === symbol);
+      if (!asset) {
+        // Find in catalog pool and add
+        const poolItem = CATALOG_POOL.find(c => c.symbol === symbol);
+        if (poolItem) {
+          asset = {
+            ...poolItem,
+            allocation: 8,
+            marketCap: '$240B',
+            volume24h: '$8.5B',
+            peRatio: '38x',
+            sparkline: [300, 310, 315, 320, 318, 325, 328],
+            candles: [
+              { o: 310, h: 318, l: 308, c: 315 },
+              { o: 315, h: 322, l: 312, c: 320 },
+              { o: 320, h: 329, l: 318, c: 328.49 }
+            ]
+          };
+          state.assets.push(asset);
+          toast(`Added ${symbol} to active watchlist`);
+        } else {
+          return;
+        }
+      }
+
+      state.activeSymbol = symbol;
+      renderWatchlist();
+      renderActiveAsset();
+      drawChart();
+      toast(`Focused asset: ${symbol}`);
+    }
+
+    // Render Center Stage Active Asset
+    function renderActiveAsset() {
+      const asset = state.assets.find(a => a.symbol === state.activeSymbol) || state.assets[0];
+      const isPos = asset.changePct >= 0;
+
+      // Hero Banner
+      const hero = document.getElementById('heroBanner');
+      hero.innerHTML = `
+        <div class="hero-left">
+          <div class="hero-badge">${asset.symbol.slice(0, 3)}</div>
+          <div class="hero-titles">
+            <h2>${asset.name} (${asset.symbol})</h2>
+            <div class="sub">
+              <span>Category: <strong>${asset.category}</strong></span>
+              <span>·</span>
+              <span>Market Cap: <strong>${asset.marketCap}</strong></span>
+              <span>·</span>
+              <span>24h Vol: <strong>${asset.volume24h}</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="hero-stat-block">
+            <div class="hero-price-big tabular-num">$${asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+            <div style="font-size: 13px; font-weight: 700; margin-top: 4px;" class="tabular-num ${isPos ? 'positive' : 'negative'}">
+              ${isPos ? '▲ +' : '▼ '}$${Math.abs(asset.change24h).toFixed(2)} (${isPos ? '+' : ''}${asset.changePct.toFixed(2)}%)
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Reported Facts List
+      const factsContainer = document.getElementById('factsList');
+      factsContainer.innerHTML = asset.facts.map(f => `
+        <li class="bullet-item">${f}</li>
+      `).join('');
+
+      // AI Synthesis List
+      const aiContainer = document.getElementById('aiSynthesisList');
+      aiContainer.innerHTML = asset.aiSynthesis.map(s => `
+        <li class="bullet-item">${s}</li>
+      `).join('');
+    }
+
+    // --- CHART ENGINE: SPLINE & CANDLESTICK ---
+    let chartCanvas, ctx, mousePos = null;
+
+    function initChart() {
+      chartCanvas = document.getElementById('marketCanvas');
+      ctx = chartCanvas.getContext('2d');
+
+      function resize() {
+        const rect = chartCanvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        chartCanvas.width = rect.width * dpr;
+        chartCanvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        drawChart();
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+
+      chartCanvas.addEventListener('mousemove', (e) => {
+        const rect = chartCanvas.getBoundingClientRect();
+        mousePos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        drawChart();
+      });
+
+      chartCanvas.addEventListener('mouseleave', () => {
+        mousePos = null;
+        document.getElementById('chartTooltip').style.display = 'none';
+        drawChart();
+      });
+    }
+
+    function setChartMode(mode) {
+      state.chartMode = mode;
+      document.getElementById('btnModeSpline').classList.toggle('active', mode === 'spline');
+      document.getElementById('btnModeCandle').classList.toggle('active', mode === 'candle');
+      drawChart();
+      toast(`Chart mode switched to ${mode.toUpperCase()}`);
+    }
+
+    function setTimeframe(tf) {
+      state.timeframe = tf;
+      document.querySelectorAll('.tf-chip').forEach(b => b.classList.toggle('active', b.innerText === tf));
+      drawChart();
+    }
+
+    function drawChart() {
+      if (!ctx || !chartCanvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const width = chartCanvas.width / dpr;
+      const height = chartCanvas.height / dpr;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const asset = state.assets.find(a => a.symbol === state.activeSymbol) || state.assets[0];
+
+      // Draw horizontal subtle grid lines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const y = (height / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(20, y);
+        ctx.lineTo(width - 20, y);
+        ctx.stroke();
+      }
+
+      if (state.chartMode === 'spline') {
+        drawSplineChart(asset, width, height);
+      } else {
+        drawCandleChart(asset, width, height);
+      }
+    }
+
+    function drawSplineChart(asset, width, height) {
+      const data = asset.sparkline;
+      const min = Math.min(...data) * 0.99;
+      const max = Math.max(...data) * 1.01;
+      const range = max - min || 1;
+
+      const points = data.map((val, idx) => {
+        const x = (idx / (data.length - 1)) * (width - 40) + 20;
+        const y = height - 20 - ((val - min) / range) * (height - 40);
+        return { x, y, val };
+      });
+
+      // Neon Gradient Fill
+      const grad = ctx.createLinearGradient(0, 0, 0, height);
+      grad.addColorStop(0, 'rgba(0, 242, 254, 0.25)');
+      grad.addColorStop(0.7, 'rgba(0, 242, 254, 0.03)');
+      grad.addColorStop(1, 'rgba(0, 242, 254, 0.0)');
+
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, height - 10);
+      ctx.lineTo(points[0].x, points[0].y);
+      for (let i = 0; i < points.length - 1; i++) {
+        const midX = (points[i].x + points[i + 1].x) / 2;
+        ctx.bezierCurveTo(midX, points[i].y, midX, points[i + 1].y, points[i + 1].x, points[i + 1].y);
+      }
+      ctx.lineTo(points[points.length - 1].x, height - 10);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Glowing Neon Curve
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 0; i < points.length - 1; i++) {
+        const midX = (points[i].x + points[i + 1].x) / 2;
+        ctx.bezierCurveTo(midX, points[i].y, midX, points[i + 1].y, points[i + 1].x, points[i + 1].y);
+      }
+      ctx.strokeStyle = '#00f2fe';
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = 'rgba(0, 242, 254, 0.8)';
+      ctx.shadowBlur = 12;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Hover Crosshair
+      if (mousePos) {
+        let closest = points[0];
+        let minDist = Infinity;
+        points.forEach(p => {
+          const d = Math.abs(p.x - mousePos.x);
+          if (d < minDist) { minDist = d; closest = p; }
+        });
+
+        // Vertical cyan hair line
+        ctx.beginPath();
+        ctx.moveTo(closest.x, 10);
+        ctx.lineTo(closest.x, height - 10);
+        ctx.strokeStyle = 'rgba(0, 242, 254, 0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Node dot
+        ctx.beginPath();
+        ctx.arc(closest.x, closest.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#00f2fe';
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Tooltip
+        const tip = document.getElementById('chartTooltip');
+        tip.style.display = 'block';
+        tip.style.left = `${closest.x}px`;
+        tip.style.top = `${closest.y}px`;
+        tip.innerHTML = `<strong>${asset.symbol}</strong>: $${closest.val.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      }
+    }
+
+    function drawCandleChart(asset, width, height) {
+      const candles = asset.candles || [];
+      if (!candles.length) return;
+
+      const min = Math.min(...candles.map(c => c.l)) * 0.995;
+      const max = Math.max(...candles.map(c => c.h)) * 1.005;
+      const range = max - min || 1;
+
+      const colWidth = (width - 60) / candles.length;
+      candles.forEach((c, i) => {
+        const x = 30 + i * colWidth + colWidth / 2;
+        const yOpen = height - 20 - ((c.o - min) / range) * (height - 40);
+        const yClose = height - 20 - ((c.c - min) / range) * (height - 40);
+        const yHigh = height - 20 - ((c.h - min) / range) * (height - 40);
+        const yLow = height - 20 - ((c.l - min) / range) * (height - 40);
+
+        const isGreen = c.c >= c.o;
+        ctx.strokeStyle = isGreen ? 'var(--emerald-fact)' : 'var(--rose-negative)';
+        ctx.fillStyle = isGreen ? 'var(--emerald-fact)' : 'var(--rose-negative)';
+
+        // Wick
+        ctx.beginPath();
+        ctx.moveTo(x, yHigh);
+        ctx.lineTo(x, yLow);
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Body
+        const top = Math.min(yOpen, yClose);
+        const candleH = Math.max(2, Math.abs(yClose - yOpen));
+        ctx.fillRect(x - 10, top, 20, candleH);
+      });
+    }
+
+    // --- AUDIO VISUALIZER & SPEECH SYNTHESIS ---
+    let visualizerCanvas, visualizerCtx;
+    function initVisualizer() {
+      visualizerCanvas = document.getElementById('audioVisualizer');
+      visualizerCtx = visualizerCanvas.getContext('2d');
+      drawIdleWave();
+    }
+
+    function drawIdleWave() {
+      if (state.audioPlaying) return;
+      visualizerCtx.clearRect(0, 0, visualizerCanvas.width, visualizerCanvas.height);
+      visualizerCtx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+      visualizerCtx.lineWidth = 2;
+      visualizerCtx.beginPath();
+      for (let x = 0; x < visualizerCanvas.width; x += 6) {
+        visualizerCtx.moveTo(x, 13);
+        visualizerCtx.lineTo(x, 13);
+      }
+      visualizerCtx.stroke();
+    }
+
+    function toggleAudioBriefing() {
+      const btn = document.getElementById('btnAudioToggle');
+      const icon = document.getElementById('playIcon');
+
+      if (!state.audioPlaying) {
+        state.audioPlaying = true;
+        icon.innerHTML = `<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>`;
+        startWaveAnimation();
+
+        // Native speech synthesis
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const summary = document.getElementById('briefingExecutiveSummary').innerText;
+          const text = `Nexus Market Intelligence Briefing. Regime is Moderately Bullish. ${summary}`;
+          const utt = new SpeechSynthesisUtterance(text);
+          utt.rate = state.ttsSpeed;
+          utt.onend = () => toggleAudioBriefing();
+          window.speechSynthesis.speak(utt);
+        }
+        toast("Spoken intelligence briefing playback initiated");
+      } else {
+        state.audioPlaying = false;
+        icon.innerHTML = `<polygon points="5 3 19 12 5 21 5 3"></polygon>`;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        drawIdleWave();
+        toast("Playback paused");
+      }
+    }
+
+    function setTtsSpeed(speed) {
+      state.ttsSpeed = speed;
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        b.classList.toggle('active', parseFloat(b.innerText) === speed);
+      });
+      if (state.audioPlaying) {
+        toggleAudioBriefing();
+        toggleAudioBriefing();
+      }
+      toast(`Spoken speed adjusted to ${speed}x`);
+    }
+
+    function startWaveAnimation() {
+      let phase = 0;
+      function animate() {
+        if (!state.audioPlaying) return;
+        visualizerCtx.clearRect(0, 0, visualizerCanvas.width, visualizerCanvas.height);
+        visualizerCtx.fillStyle = '#00f2fe';
+
+        for (let x = 0; x < visualizerCanvas.width; x += 5) {
+          const barHeight = Math.abs(Math.sin((x * 0.1) + phase)) * 18 + 4;
+          const y = (visualizerCanvas.height - barHeight) / 2;
+          visualizerCtx.fillRect(x, y, 3, barHeight);
+        }
+        phase += 0.15;
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // --- REAL-TIME NEWS WIRE ---
+    function renderWire() {
+      const container = document.getElementById('wireContainer');
+      let items = [...NEWS_WIRE];
+
+      if (state.wireFilter === 'FACTS') {
+        items = items.filter(i => i.fact);
+      }
+
+      container.innerHTML = items.map(item => `
+        <div class="wire-item-card" onclick="switchActiveAsset('${item.symbol}')">
+          <div class="wire-item-head">
+            <span class="wire-ticker-badge">${item.symbol}</span>
+            <span class="wire-time">${item.time}</span>
+          </div>
+          <div class="wire-title">${item.title}</div>
+          <div class="wire-fact-snippet"><strong>FACT:</strong> ${item.fact}</div>
+          <div class="wire-ai-snippet"><strong>SYNTHESIS:</strong> ${item.ai}</div>
+        </div>
+      `).join('');
+    }
+
+    function filterWire(type) {
+      state.wireFilter = type;
+      document.querySelectorAll('.wire-tab-btn').forEach(b => b.classList.toggle('active', b.innerText === type));
+      renderWire();
+    }
+
+    // --- PRICE STREAMING SIMULATOR ---
+    function startPriceStream() {
+      if (state.syncTimer) clearInterval(state.syncTimer);
+      state.syncTimer = setInterval(() => {
+        if (!state.liveSync) return;
+
+        // Randomly pick asset and jitter
+        const idx = Math.floor(Math.random() * state.assets.length);
+        const a = state.assets[idx];
+        const delta = (Math.random() - 0.49) * 0.003;
+        a.price += a.price * delta;
+        a.changePct += delta * 100;
+        a.sparkline[a.sparkline.length - 1] = a.price;
+
+        renderWatchlist();
+        if (a.symbol === state.activeSymbol) {
+          renderActiveAsset();
+          drawChart();
+        }
+      }, 3000);
+    }
+
+    function togglePriceSimulation() {
+      state.liveSync = !state.liveSync;
+      const label = document.getElementById('marketSyncLabel');
+      const dot = document.querySelector('.status-dot');
+      if (state.liveSync) {
+        label.innerText = 'LIVE SYNC';
+        dot.style.background = 'var(--emerald-fact)';
+        toast("Live streaming market ticks resumed");
+      } else {
+        label.innerText = 'SYNC PAUSED';
+        dot.style.background = '#64748b';
+        toast("Market streaming paused");
+      }
+    }
+
+    // --- COMMAND PALETTE (CTRL+K) ---
+    function openCommandPalette() {
+      const modal = document.getElementById('commandModal');
+      modal.classList.add('open');
+      const input = document.getElementById('paletteInput');
+      input.value = '';
+      input.focus();
+      renderPaletteItems('');
+    }
+
+    function closeCommandPalette(e) {
+      document.getElementById('commandModal').classList.remove('open');
+    }
+
+    function renderPaletteItems(q) {
+      const list = document.getElementById('paletteList');
+      const query = q.toLowerCase().trim();
+
+      const all = [
+        ...state.assets.map(a => ({ type: 'FOCUS', title: `Focus ${a.symbol} (${a.name})`, sym: a.symbol })),
+        ...CATALOG_POOL.map(c => ({ type: 'ADD', title: `+ Add ${c.symbol} to Watchlist`, sym: c.symbol })),
+        { type: 'ACTION', title: 'Generate Fresh Daily Market Briefing', action: () => toast('Daily Briefing Recompiled') },
+        { type: 'ACTION', title: 'Toggle Candlestick / Spline Chart Mode', action: () => setChartMode(state.chartMode === 'spline' ? 'candle' : 'spline') },
+        { type: 'ACTION', title: 'Toggle Spoken Audio Briefing', action: () => toggleAudioBriefing() }
+      ];
+
+      const filtered = all.filter(item => item.title.toLowerCase().includes(query) || (item.sym && item.sym.toLowerCase().includes(query)));
+
+      list.innerHTML = filtered.map(item => `
+        <div class="palette-item" onclick="executePaletteItem('${item.type}', '${item.sym || ''}')">
+          <div class="palette-item-left">
+            <span class="kbd-badge">${item.type}</span>
+            <span>${item.title}</span>
+          </div>
+          <span style="font-size: 11px; color: var(--text-dim);">&crarr;</span>
+        </div>
+      `).join('');
+    }
+
+    function executePaletteItem(type, sym) {
+      closeCommandPalette();
+      if (type === 'FOCUS') {
+        switchActiveAsset(sym);
+      } else if (type === 'ADD') {
+        switchActiveAsset(sym);
+      } else if (type === 'ACTION') {
+        toast("Action executed successfully");
+      }
+    }
+
+    function setupKeybindings() {
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openCommandPalette();
+        } else if (e.key === 'Escape') {
+          closeCommandPalette();
+        }
+      });
+
+      document.getElementById('paletteInput').addEventListener('input', (e) => {
+        renderPaletteItems(e.target.value);
+      });
+    }
+
+    function toast(msg) {
+      const t = document.getElementById('nexusToast');
+      t.innerText = msg;
+      t.classList.add('visible');
+      setTimeout(() => t.classList.remove('visible'), 2400);
+    }
+  </script>
+</body>
+</html>
